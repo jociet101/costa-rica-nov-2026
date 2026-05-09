@@ -1,0 +1,706 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans, sans-serif); }
+  .trip-header { padding: 1.5rem 0 1rem; }
+  .trip-title { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .trip-sub { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; }
+  .leg-tabs { display: flex; gap: 8px; margin: 1rem 0; flex-wrap: wrap; }
+  .leg-tab { padding: 6px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); font-size: 13px; cursor: pointer; background: var(--color-background-primary); color: var(--color-text-secondary); transition: all 0.15s; }
+  .leg-tab.active { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-primary); font-weight: 500; }
+  .leg-tab:hover:not(.active) { background: var(--color-background-secondary); }
+  .day-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 12px; overflow: hidden; }
+  .day-header { padding: 12px 16px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+  .day-header:hover { background: var(--color-background-secondary); }
+  .day-label { display: flex; align-items: center; gap: 10px; }
+  .day-badge { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+  .badge-arenal { background: #E1F5EE; color: #0F6E56; }
+  .badge-monteverde { background: #EAF3DE; color: #3B6D11; }
+  .badge-manuel { background: #FAEEDA; color: #854F0B; }
+  .badge-transit { background: #E6F1FB; color: #185FA5; }
+  .badge-sjo { background: #F1EFE8; color: #5F5E5A; }
+  .day-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .day-date { font-size: 12px; color: var(--color-text-secondary); }
+  .chevron { font-size: 12px; color: var(--color-text-tertiary); transition: transform 0.2s; }
+  .chevron.open { transform: rotate(180deg); }
+  .day-body { padding: 0 16px 14px; display: none; }
+  .day-body.open { display: block; }
+  .timeline { border-left: 1.5px solid var(--color-border-tertiary); margin-left: 10px; padding-left: 16px; }
+  .event { position: relative; margin-bottom: 14px; }
+  .event:last-child { margin-bottom: 0; }
+  .event::before { content: ''; position: absolute; left: -22px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-border-secondary); }
+  .event.highlight::before { background: #1D9E75; }
+  .event.transport::before { background: #378ADD; }
+  .event-time { font-size: 11px; color: var(--color-text-tertiary); font-weight: 500; letter-spacing: 0.03em; margin-bottom: 2px; }
+  .event-name { font-size: 14px; color: var(--color-text-primary); font-weight: 500; }
+  .event-desc { font-size: 13px; color: var(--color-text-secondary); margin-top: 3px; line-height: 1.5; }
+  .tip-pill { display: inline-block; margin-top: 5px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+  .tip-wildlife { background: #E1F5EE; color: #0F6E56; }
+  .tip-photo { background: #FAEEDA; color: #854F0B; }
+  .tip-book { background: #E6F1FB; color: #185FA5; }
+  .tip-food { background: #FBEAF0; color: #993556; }
+  .resources-section { margin-top: 20px; }
+  .resources-title { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 10px; }
+  .resource-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .resource-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; }
+  .resource-cat { font-size: 11px; color: var(--color-text-tertiary); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .resource-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .resource-url { font-size: 12px; color: var(--color-text-info, #185FA5); cursor: pointer; }
+  .leg-overview { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .overview-chip { padding: 4px 10px; border-radius: 99px; font-size: 12px; border: 0.5px solid var(--color-border-tertiary); color: var(--color-text-secondary); }
+  .section-divider { height: 0.5px; background: var(--color-border-tertiary); margin: 16px 0; }
+</style>
+
+<div class="trip-header">
+  <h2 class="sr-only">Costa Rica 9-Day Wildlife Itinerary: Arenal, Monteverde, and Manuel Antonio, November 14–22</h2>
+  <div class="trip-title">Costa Rica Wildlife Trip — Nov 14–22</div>
+  <div class="trip-sub">Arenal · Monteverde · Manuel Antonio &nbsp;|&nbsp; No car rental · Shuttle-based</div>
+</div>
+
+<div class="leg-tabs">
+  <button class="leg-tab active" onclick="showLeg('all')">All 9 Days</button>
+  <button class="leg-tab" onclick="showLeg('arenal')">🌋 Arenal (Days 1–3)</button>
+  <button class="leg-tab" onclick="showLeg('monteverde')">☁️ Monteverde (Days 4–5)</button>
+  <button class="leg-tab" onclick="showLeg('manuel')">🌊 Manuel Antonio (Days 6–8)</button>
+  <button class="leg-tab" onclick="showLeg('bookings')">📋 Resources</button>
+</div>
+
+<div id="leg-all">
+
+<!-- DAY 1 -->
+<div class="day-card" data-leg="arenal">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-label">
+      <div class="day-badge badge-arenal">1</div>
+      <div>
+        <div class="day-title">Arrival → La Fortuna / Arenal</div>
+        <div class="day-date">Saturday, Nov 14</div>
+      </div>
+    </div>
+    <div class="chevron">▼</div>
+  </div>
+  <div class="day-body">
+    <div class="leg-overview">
+      <span class="overview-chip">🚌 Shuttle from SJO ~3.5 hrs</span>
+      <span class="overview-chip">🦎 Evening wildlife walk</span>
+    </div>
+    <div class="timeline">
+      <div class="event transport">
+        <div class="event-time">2:00 PM</div>
+        <div class="event-name">Land at SJO (Juan Santamaría Airport)</div>
+        <div class="event-desc">Clear customs & immigration. Your pre-booked private transfer or afternoon shared shuttle to La Fortuna departs around 2:30–3 PM from the airport meeting point.</div>
+        <span class="tip-pill tip-book">Book in advance: SJO Shuttle or Easy Ride CR</span>
+      </div>
+      <div class="event transport">
+        <div class="event-time">5:30–6:00 PM</div>
+        <div class="event-name">Arrive La Fortuna / Arenal</div>
+        <div class="event-desc">Check into hotel. La Fortuna town center has excellent budget-to-mid options (e.g., Hotel Magic Mountain, Arenal Hostel Resort). Drop bags, freshen up.</div>
+      </div>
+      <div class="event highlight">
+        <div class="event-time">6:00 PM</div>
+        <div class="event-name">Night Walk — La Fortuna Night Tour</div>
+        <div class="event-desc">Perfect first-night activity. 2-hr guided walk through private reserve near Arenal Volcano. Spot red-eyed tree frogs, sloths, kinkajous, snakes, insects. Groups max 8 per guide — genuinely intimate.</div>
+        <span class="tip-pill tip-wildlife">🐸 Best for: red-eyed tree frogs, sleeping birds, sloths</span>
+        <span class="tip-pill tip-photo">📷 Tip: bring a headlamp; guide has spotlights</span>
+        <span class="tip-pill tip-book">Book: nighttourlafortuna.com — 6 PM or 8 PM slots</span>
+      </div>
+      <div class="event">
+        <div class="event-time">8:30 PM</div>
+        <div class="event-name">Dinner in La Fortuna</div>
+        <div class="event-desc">Try Soda Viquez (casual, local casados) or Restaurante Nene's for something with an Arenal volcano view.</div>
+        <span class="tip-pill tip-food">🍽️ Eat at sodas for cheap, authentic gallo pinto</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY 2 -->
+<div class="day-card" data-leg="arenal">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-label">
+      <div class="day-badge badge-arenal">2</div>
+      <div>
+        <div class="day-title">Arenal — Full Wildlife Day</div>
+        <div class="day-date">Sunday, Nov 15</div>
+      </div>
+    </div>
+    <div class="chevron">▼</div>
+  </div>
+  <div class="day-body">
+    <div class="leg-overview">
+      <span class="overview-chip">🦥 Sloth tour AM</span>
+      <span class="overview-chip">🌋 Volcano hike PM</span>
+      <span class="overview-chip">♨️ Hot springs evening</span>
+    </div>
+    <div class="timeline">
+      <div class="event highlight">
+        <div class="event-time">6:00 AM</div>
+        <div class="event-name">Sloth Tour — Bogarin Trail or Sloths Territory</div>
+        <div class="event-desc">Early morning is prime sloth time. Bogarin Trail is the #1-rated spot — certified guides with spotting scopes who will literally put your phone to the scope for close-up shots. Routinely spot 4–8 sloths (both 2- and 3-toed), toucans, poison dart frogs, and more. ~2–3 hrs. Fresh pineapple served after.</div>
+        <span class="tip-pill tip-wildlife">🦥 Best for: sloths, dart frogs, toucans, iguanas</span>
+        <span class="tip-pill tip-photo">📷 Tip: scopes allow phone photos through the lens</span>
+        <span class="tip-pill tip-book">Book: bogarintrail.com or slothsterritory.com</span>
+      </div>
+      <div class="event">
+        <div class="event-time">9:30 AM</div>
+        <div class="event-name">Breakfast & Rest</div>
+        <div class="event-desc">Return to hotel. Eat a proper breakfast. Review your photos from the morning sloths (you'll have a lot).</div>
+      </div>
+      <div class="event highlight">
+        <div class="event-time">11:00 AM – 2:00 PM</div>
+        <div class="event-name">Arenal Volcano National Park — Guided Hike</div>
+        <div class="event-desc">Hike the Sendero Coladas trail past 1992 lava fields with an Arenal Volcano backdrop. A certified guide (book through the park or Arenal.net) points out birds, reptiles, and vegetation. November = lush and green from rainy season — outstanding photography. Bring rain jacket.</div>
+        <span class="tip-pill tip-wildlife">🦎 Expect: basilisk lizards, coatis, howler monkeys</span>
+        <span class="tip-pill tip-photo">📷 Tip: morning clouds on Arenal lift around noon — time hike for clearer volcano shots</span>
+      </div>
+      <div class="event">
+        <div class="event-time">2:30 PM</div>
+        <div class="event-name">La Fortuna Waterfall</div>
+        <div class="event-desc">530 steps down (and back up) to the stunning 70m cascade. Worth it. Short walk to a viewpoint if you want to skip the stairs. Many trogons and tanagers in this area.</div>
+      </div>
+      <div class="event">
+        <div class="event-time">5:00 PM</div>
+        <div class="event-name">Hot Springs — Tabacón or Baldi</div>
+        <div class="event-desc">Soak in natural volcanic hot springs. Tabacón is the most scenic (along a river); Baldi is more affordable. Both are ~15 min from town — take a taxi or hotel shuttle.</div>
+      </div>
+      <div class="event">
+        <div class="event-time">8:00 PM</div>
+        <div class="event-name">Dinner & Early Night</div>
+        <div class="event-desc">Big day tomorrow. Eat well and rest. Don Juan Coffee + Chocolate tour is a great option for late afternoon coffee lovers.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY 3 -->
+<div class="day-card" data-leg="arenal">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-label">
+      <div class="day-badge badge-arenal">3</div>
+      <div>
+        <div class="day-title">Arenal — Cano Negro Wildlife Refuge Day Tour</div>
+        <div class="day-date">Monday, Nov 16</div>
+      </div>
+    </div>
+    <div class="chevron">▼</div>
+  </div>
+  <div class="day-body">
+    <div class="leg-overview">
+      <span class="overview-chip">🚤 Boat safari</span>
+      <span class="overview-chip">🐊 Crocodiles & caimans</span>
+      <span class="overview-chip">🦅 Incredible birding</span>
+    </div>
+    <div class="timeline">
+      <div class="event highlight">
+        <div class="event-time">6:00 AM</div>
+        <div class="event-name">Depart for Caño Negro Wildlife Refuge</div>
+        <div class="event-desc">~2 hr drive from La Fortuna (shuttle included in most tours). This is the crown jewel wildlife boat safari near Arenal — a massive wetland refuge near the Nicaraguan border. Boat glides through the Rio Frio spotting crocodiles, caimans, monkeys, roseate spoonbills, anhingas, kingfishers, herons, and potentially jabiru storks. November is excellent — water levels are high and wildlife is abundant after the rainy season.</div>
+        <span class="tip-pill tip-wildlife">🐊 Best for: crocs, caimans, herons, jabiru, spoonbills, monkeys</span>
+        <span class="tip-pill tip-photo">📷 Tip: bring a 200mm+ zoom lens; guides bring you close by boat but not touching distance</span>
+        <span class="tip-pill tip-book">Book through Arenal.net or any La Fortuna tour agency ~$75–90pp includes transport + guide</span>
+      </div>
+      <div class="event">
+        <div class="event-time">12:00 – 1:30 PM</div>
+        <div class="event-name">Lunch + Return to La Fortuna</div>
+        <div class="event-desc">Most Caño Negro tours include lunch at a local restaurant in the village. Back in La Fortuna by mid-afternoon.</div>
+        <span class="tip-pill tip-food">🍽️ Casado (rice, beans, plantains, protein) is the standard local lunch</span>
+      </div>
+      <div class="event highlight">
+        <div class="event-time">5:30 PM</div>
+        <div class="event-name">Late Afternoon — Hanging Bridges Walk</div>
+        <div class="event-desc">Mistico Hanging Bridges (the original, best-maintained) offers a gorgeous 3 km trail with 16 bridges in the cloud forest above La Fortuna. Mid-afternoon light is beautiful for photography. Good for birds and canopy-level wildlife you miss at ground level.</div>
+        <span class="tip-pill tip-wildlife">🐦 Expect: toucans, trogons, monkeys from above</span>
+      </div>
+      <div class="event">
+        <div class="event-time">8:00 PM</div>
+        <div class="event-name">Pack for Monteverde — Depart Tomorrow</div>
+        <div class="event-desc">Book your taxi-boat-taxi for tomorrow morning (departs ~8 AM). This is a scenic cross-Lake Arenal boat crossing followed by a van — 3.5 hrs total, much better than the 4+ hr mountain road. Book through your hotel or directly with a shuttle company.</div>
+        <span class="tip-pill tip-book">Book: monteverdetravel.com or easyridecostarica.com — ~$47–70pp</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY 4 -->
+<div class="day-card" data-leg="monteverde">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-label">
+      <div class="day-badge badge-monteverde">4</div>
+      <div>
+        <div class="day-title">Arenal → Monteverde + Cloud Forest</div>
+        <div class="day-date">Tuesday, Nov 17</div>
+      </div>
+    </div>
+    <div class="chevron">▼</div>
+  </div>
+  <div class="day-body">
+    <div class="leg-overview">
+      <span class="overview-chip">⛵ Taxi-boat-taxi AM</span>
+      <span class="overview-chip">🌫️ Cloud forest PM</span>
+      <span class="overview-chip">🌙 Night walk</span>
+    </div>
+    <div class="timeline">
+      <div class="event transport">
+        <div class="event-time">7:30 AM</div>
+        <div class="event-name">Hotel Pickup — Taxi-Boat-Taxi to Monteverde</div>
+        <div class="event-desc">Van from La Fortuna to Rio Chiquito dock → 45-min scenic boat crossing of Lake Arenal with Arenal Volcano views → van up to Monteverde/Santa Elena. Arrive approximately 11:30 AM–12 PM. This route is the most scenic and is actually faster than driving around the lake.</div>
+        <span class="tip-pill tip-photo">📷 Tip: sit on the left side of the boat for volcano views</span>
+      </div>
+      <div class="event">
+        <div class="event-time">12:00 – 1:30 PM</div>
+        <div class="event-name">Check In + Lunch in Santa Elena</div>
+        <div class="event-desc">Santa Elena is Monteverde's main village. Arco Iris Lodge and Monteverde Inn are great mid-range options. Lunch at Morpho's or Sofia Restaurant.</div>
+      </div>
+      <div class="event highlight">
+        <div class="event-time">2:00 – 5:00 PM</div>
+        <div class="event-name">Curi-Cancha Reserve — Guided Afternoon Walk</div>
+        <div class="event-desc">Less crowded than the main Monteverde Cloud Forest Reserve, and arguably better for wildlife. This private reserve is beloved by birders for quetzal sightings. Afternoon walks with a certified guide (guides bring scopes and will take your phone for photos). Expect: resplendent quetzal, emerald toucanets, bellbirds, monkeys, coatis, and if lucky, a sloth. Small group, 3-hr walk.</div>
+        <span class="tip-pill tip-wildlife">🦜 Best for: quetzal, toucanets, bellbirds, cloud forest mammals</span>
+        <span class="tip-pill tip-book">Book: monteverdetravel.com or refugiomonteverdecr.com</span>
+      </div>
+      <div class="event highlight">
+        <div class="event-time">6:30 – 8:30 PM</div>
+        <div class="event-name">Monteverde Night Walk — Refugio Monteverde</div>
+        <div class="event-desc">One of the best night tours in Costa Rica — multiple guides, small groups, private reserve. Routinely spot: red-eyed tree frogs, vipers (photographed safely), tarantulas, scorpions, armadillos, sleeping toucans, sloths, and more. The guides are exceptional naturalists with scopes. Do this on your first evening so you have energy.</div>
+        <span class="tip-pill tip-wildlife">🐍 Expect: vipers, frogs, sloths, armadillos, insects</span>
+        <span class="tip-pill tip-book">Book: refugiomonteverdecr.com — starts at dusk, ~$25–35pp</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY 5 -->
+<div class="day-card" data-leg="monteverde">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-label">
+      <div class="day-badge badge-monteverde">5</div>
+      <div>
+        <div class="day-title">Monteverde — Birdwatching + Hanging Bridges</div>
+        <div class="day-date">Wednesday, Nov 18</div>
+      </div>
+    </div>
+    <div class="chevron">▼</div>
+  </div>
+  <div class="day-body">
+    <div class="leg-overview">
+      <span class="overview-chip">🦜 Dawn birding</span>
+      <span class="overview-chip">🌉 Hanging bridges midday</span>
+      <span class="overview-chip">🚌 Shuttle to Manuel Antonio PM</span>
+    </div>
+    <div class="timeline">
+      <div class="event highlight">
+        <div class="event-time">6:00 – 8:30 AM</div>
+        <div class="event-name">Dawn Birdwatching Tour — Curi-Cancha / Ficus Trails</div>
+        <div class="event-desc">Early morning is the best time for the resplendent quetzal and most cloud forest birds. Hire a specialized birding guide (Esteban Mendez at monteverdebirdingtours.com is the top-rated guide in Monteverde, or book through MonteverdeTravel.com). Route covers Monteverde Plaza, Paseo de Stella trail, and Curi-Cancha. 50+ species in a morning is common. Guides take phone photos through their scopes.</div>
+        <span class="tip-pill tip-wildlife">🦜 Target: resplendent quetzal, bellbird, emerald toucanet, motmots</span>
+        <span class="tip-pill tip-book">Book: monteverdebirdingtours.com — Esteban Mendez, ~$90pp</span>
+      </div>
+      <div class="event">
+        <div class="event-time">9:00 – 10:30 AM</div>
+        <div class="event-name">Breakfast + Hummingbird Gallery</div>
+        <div class="event-desc">The Monteverde Cloud Forest Reserve entrance has feeders with 5–8 hummingbird species buzzing around — free to photograph without entering. El Jardín restaurant nearby has outdoor feeders too.</div>
+        <span class="tip-pill tip-photo">📷 Tip: hummingbirds are easiest macro subjects in Costa Rica — set burst mode</span>
+      </div>
+      <div class="event highlight">
+        <div class="event-time">11:00 AM – 1:30 PM</div>
+        <div class="event-name">Selvatura Hanging Bridges + Treetop Walkways</div>
+        <div class="event-desc">Selvatura Park has the best hanging bridges complex in Monteverde — 8 bridges, 3 km of trails through primary cloud forest. Great for a self-guided or guided walk. Add on the butterfly garden or hummingbird garden if time allows. Canopy-level views for photography of the cloud forest.</div>
+        <span class="tip-pill tip-wildlife">🐒 Often: howler monkeys, white-faced capuchins, coatis</span>
+      </div>
+      <div class="event transport">
+        <div class="event-time">2:30 PM</div>
+        <div class="event-name">Shared Shuttle → Manuel Antonio</div>
+        <div class="event-desc">~4–4.5 hr shuttle from Monteverde/Santa Elena to Manuel Antonio (Quepos). Departs around 8 AM from most hotels — this means you'd spend the morning birding, have luggage stored at hotel, and catch an afternoon departure. Alternatively some operators run afternoon service; confirm when booking. Arrive Manuel Antonio area by 6:30–7 PM.</div>
+        <span class="tip-pill tip-book">Book: easyridecostarica.com or monteverdetravel.com — ~$60pp</span>
+      </div>
+      <div class="event">
+        <div class="event-time">7:00 PM</div>
+        <div class="event-name">Arrive Manuel Antonio, Check In + Dinner</div>
+        <div class="event-desc">Hotel strip is along the road toward the national park. Recommended: La Posada Private Jungle Bungalows (wildlife literally in the garden), or Hotel Costa Verde. Dinner at La Luna or El Avión.</div>
+        <span class="tip-pill tip-wildlife">🐒 Many hotels have howler monkeys and capuchins in their gardens</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY 6 -->
+<div class="day-card" data-leg="manuel">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-label">
+      <div class="day-badge badge-manuel">6</div>
+      <div>
+        <div class="day-title">Manuel Antonio National Park</div>
+        <div class="day-date">Thursday, Nov 19</div>
+      </div>
+    </div>
+    <div class="chevron">▼</div>
+  </div>
+  <div class="day-body">
+    <div class="leg-overview">
+      <span class="overview-chip">🌳 National Park AM</span>
+      <span class="overview-chip">🏖️ Beach PM</span>
+      <span class="overview-chip">🌙 Night tour evening</span>
+    </div>
+    <div class="timeline">
+      <div class="event highlight">
+        <div class="event-time">7:00 AM</div>
+        <div class="event-name">Manuel Antonio National Park — Certified Guide Tour</div>
+        <div class="event-desc">Arrive at park opening (7 AM) to beat heat and crowds. The park limits daily visitors — book entry tickets in advance at sinac.go.cr. Hire a certified guide at the entrance (guides with scopes are essential — you will miss everything without one). Key wildlife: 3 species of monkeys (howler, white-faced capuchin, squirrel monkey), 2 species of sloths, Jesus Christ lizards, toucans, and more. Spend 3–4 hrs on the main circuit trail to Playa Manuel Antonio.</div>
+        <span class="tip-pill tip-wildlife">🐒 Best for: squirrel monkeys, sloths, Jesus Christ lizards, scarlet macaws</span>
+        <span class="tip-pill tip-photo">📷 Tip: guides take your phone and photograph through their scope</span>
+        <span class="tip-pill tip-book">Pre-book park tickets: sinac.go.cr — sells out in high season</span>
+      </div>
+      <div class="event">
+        <div class="event-time">11:00 AM – 2:00 PM</div>
+        <div class="event-name">Beach Time — Playa Manuel Antonio</div>
+        <div class="event-desc">Inside the park, this is one of the most beautiful beaches in Costa Rica. Stay alert — capuchin monkeys raid unattended bags. Swim, relax, and watch the wildlife around the beach. Bring snacks (no food vendors inside park).</div>
+        <span class="tip-pill tip-wildlife">🐒 Watch bags! Capuchins are clever thieves</span>
+      </div>
+      <div class="event">
+        <div class="event-time">2:30 PM</div>
+        <div class="event-name">Rest + Hotel Garden Wildlife</div>
+        <div class="event-desc">Back to hotel. Many properties along the park road have their own forest gardens where howler monkeys and capuchins visit. Late afternoon light (4–5 PM) is golden for photography in the garden.</div>
+      </div>
+      <div class="event highlight">
+        <div class="event-time">7:00 PM</div>
+        <div class="event-name">Night Tour — Costa Rica Jade Tours or Jungle Night Tours</div>
+        <div class="event-desc">Manuel Antonio has excellent night wildlife guides with 25+ years of experience. Walk through rainforest habitat spotting sloths, frogs, snakes, bats, and insects. Small group, 2 hrs. Costa Rica Jade Tours operates at multiple habitats including the mangroves at night.</div>
+        <span class="tip-pill tip-wildlife">🐸 Expect: glass frogs, vine snakes, tree frogs, sleeping birds</span>
+        <span class="tip-pill tip-book">Book: junglenighttoursmanuelantonio.com</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY 7 -->
+<div class="day-card" data-leg="manuel">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-label">
+      <div class="day-badge badge-manuel">7</div>
+      <div>
+        <div class="day-title">Damas Island Mangrove Tour</div>
+        <div class="day-date">Friday, Nov 20</div>
+      </div>
+    </div>
+    <div class="chevron">▼</div>
+  </div>
+  <div class="day-body">
+    <div class="leg-overview">
+      <span class="overview-chip">🚤 Mangrove boat tour</span>
+      <span class="overview-chip">🐊 Crocs & monkeys</span>
+      <span class="overview-chip">🌅 Sunset evening</span>
+    </div>
+    <div class="timeline">
+      <div class="event">
+        <div class="event-time">7:00 AM</div>
+        <div class="event-name">Breakfast — Early Start</div>
+        <div class="event-desc">The mangrove boat tour departs based on tide (confirmed the day before via WhatsApp). Morning high tides in November often mean a 7–9 AM departure from Quepos dock. Your operator will confirm pickup time.</div>
+      </div>
+      <div class="event highlight">
+        <div class="event-time">8:00 AM – 1:00 PM</div>
+        <div class="event-name">Damas Island Mangrove Boat Tour</div>
+        <div class="event-desc">This is one of the best wildlife experiences in all of Costa Rica. Glide silently through the Damas Island estuary canals on a small motorboat. Your bilingual guide and boat captain (who knows every animal on the route) will show you white-faced capuchin monkeys, American crocodiles, caimans, mangrove hawks, tiger herons, green herons, kingfishers, mangrove boas, anteaters, and possibly a river otter. Includes a traditional Costa Rican breakfast or lunch made by the guide's family. About 3.5–4 hrs on water. Pickup from your hotel in Quepos area.</div>
+        <span class="tip-pill tip-wildlife">🐊 Best for: crocs, caimans, monkeys, herons, mangrove boa, bats</span>
+        <span class="tip-pill tip-photo">📷 Tip: bring your longest zoom lens; boat gets close but wildlife is best at 200mm+</span>
+        <span class="tip-pill tip-book">Book: manuelantoniopark.net (Damas Mangrove Boat Tours) or mangrovetoursmanuelantonio.com</span>
+      </div>
+      <div class="event">
+        <div class="event-time">1:30 – 3:30 PM</div>
+        <div class="event-name">Afternoon Rest / Playa Biesanz</div>
+        <div class="event-desc">Playa Biesanz is a quiet, calmer beach near Manuel Antonio — excellent snorkeling and far less crowded than park beaches. Walk or take a tuk-tuk (~$3).</div>
+      </div>
+      <div class="event highlight">
+        <div class="event-time">4:30 – 6:30 PM</div>
+        <div class="event-name">Sunset Wildlife Walk — Hotel Garden + Road</div>
+        <div class="event-desc">The road between town and the park entrance is reliably good for late-afternoon wildlife: capuchin troops, squirrel monkeys, white-nosed coatis, and the occasional sloth visible from the road. Golden hour light is perfect for photography. Bring your camera and walk slowly.</div>
+        <span class="tip-pill tip-wildlife">🐒 The road to the park is reliably productive at 4–6 PM</span>
+      </div>
+      <div class="event">
+        <div class="event-time">7:00 PM</div>
+        <div class="event-name">Dinner — Quepos Waterfront</div>
+        <div class="event-desc">Head to Quepos (10 min by bus or tuk-tuk) for more affordable and authentic restaurant options. Try Salsipuedes or Dos Locos.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY 8 -->
+<div class="day-card" data-leg="manuel">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-label">
+      <div class="day-badge badge-manuel">8</div>
+      <div>
+        <div class="day-title">Manuel Antonio — Second Park Day / Flexible</div>
+        <div class="day-date">Saturday, Nov 21</div>
+      </div>
+    </div>
+    <div class="chevron">▼</div>
+  </div>
+  <div class="day-body">
+    <div class="leg-overview">
+      <span class="overview-chip">🌳 Park or birding AM</span>
+      <span class="overview-chip">📸 Photography afternoon</span>
+      <span class="overview-chip">🌙 Night mangrove optional</span>
+    </div>
+    <div class="timeline">
+      <div class="event highlight">
+        <div class="event-time">6:30 AM</div>
+        <div class="event-name">Dawn Birding Walk — Park Entrance Road</div>
+        <div class="event-desc">The stretch of road from town to the park is productive at dawn. Scarlet macaws fly over regularly, toucans are loud, and squirrel monkeys cross the road in troops. You don't need to pay park entry for this — just walk slowly with binoculars. Alternatively, return to the park for a second morning of different trails.</div>
+        <span class="tip-pill tip-wildlife">🦜 Scarlet macaws are reliable early morning on the park road</span>
+        <span class="tip-pill tip-photo">📷 Tip: best light for photos is 6:30–8:30 AM</span>
+      </div>
+      <div class="event">
+        <div class="event-time">9:00 – 11:00 AM</div>
+        <div class="event-name">Hotel Garden Lounge + Wildlife Watching</div>
+        <div class="event-desc">Many hotels (especially La Posada or Villa Roca) have incredible garden wildlife in the morning — capuchin monkeys, squirrel monkeys, coatis, sloths, and dozens of bird species. Have your camera ready at breakfast.</div>
+      </div>
+      <div class="event">
+        <div class="event-time">11:30 AM – 2:00 PM</div>
+        <div class="event-name">Flexible: Beach or Kayak Tour</div>
+        <div class="event-desc">Take the morning easy. Playa Espadilla (public beach outside park, free) is great for a final swim. Or book a coastal kayak tour that goes around the park's headland — sea turtles and marine birds are possible in November.</div>
+      </div>
+      <div class="event highlight">
+        <div class="event-time">3:00 – 5:00 PM</div>
+        <div class="event-name">Pack + Last Photo Walk</div>
+        <div class="event-desc">Check out tomorrow is early. Pack bags tonight. Late afternoon — one last wildlife walk in the golden hour on the park road. This is your best chance at squirrel monkey troops (the rarest of CR's monkeys, endemic to this area).</div>
+        <span class="tip-pill tip-wildlife">🐒 Squirrel monkey: only found in this part of Costa Rica — don't miss it</span>
+      </div>
+      <div class="event highlight">
+        <div class="event-time">7:30 PM (optional)</div>
+        <div class="event-name">Night Mangrove Boat Tour (Optional)</div>
+        <div class="event-desc">Costa Rica Jade Tours runs a night safari boat through the Damas mangroves. Spotlights reveal crocodiles, caimans, owls, bats, and sleeping birds. A completely different experience from the daytime boat tour — highly recommended if you want to maximize wildlife photography. ~2 hrs.</div>
+        <span class="tip-pill tip-book">Book: junglenighttoursmanuelantonio.com</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY 9 -->
+<div class="day-card" data-leg="sjo">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-label">
+      <div class="day-badge badge-sjo">9</div>
+      <div>
+        <div class="day-title">Manuel Antonio → SJO Departure</div>
+        <div class="day-date">Sunday, Nov 22</div>
+      </div>
+    </div>
+    <div class="chevron">▼</div>
+  </div>
+  <div class="day-body">
+    <div class="leg-overview">
+      <span class="overview-chip">🚌 Shuttle to SJO ~3 hrs</span>
+      <span class="overview-chip">✈️ 11 PM departure</span>
+    </div>
+    <div class="timeline">
+      <div class="event">
+        <div class="event-time">6:30 AM</div>
+        <div class="event-name">Final Morning Wildlife Walk</div>
+        <div class="event-desc">Squeeze in one last dawn patrol on the park road. Even 45 minutes can produce great sightings — macaws, monkeys, coatis.</div>
+      </div>
+      <div class="event">
+        <div class="event-time">8:00 AM</div>
+        <div class="event-name">Breakfast + Check Out</div>
+        <div class="event-desc">Check out, settle bill, store bags if needed.</div>
+      </div>
+      <div class="event transport">
+        <div class="event-time">9:00 AM – 12:00 PM (option A)</div>
+        <div class="event-name">Morning Shuttle to SJO — Arrive Early</div>
+        <div class="event-desc">~3 hr shuttle (Manuel Antonio → SJO). Arrive airport by noon. Plenty of time for your 11 PM flight. Spend afternoon in SJO or in the airport. Book through Easy Ride CR, Super Shuttle CR, or SJO Shuttle. Confirm hotel pickup ~8:30 AM.</div>
+        <span class="tip-pill tip-book">$30–50pp shared shuttle | ~$150–180 private van</span>
+      </div>
+      <div class="event transport">
+        <div class="event-time">3:00 PM – 6:30 PM (option B)</div>
+        <div class="event-name">Afternoon Shuttle to SJO</div>
+        <div class="event-desc">If you want to spend the day enjoying Manuel Antonio, take an afternoon shuttle ~3 PM. Gives you 4+ hours to kill in the morning. Arrive SJO ~6–6:30 PM — comfortable for 11 PM departure.</div>
+      </div>
+      <div class="event">
+        <div class="event-time">SJO Layover</div>
+        <div class="event-name">Airport: El Mercadito + Souvenir Shopping</div>
+        <div class="event-desc">SJO has a decent food court and souvenir shops. Pick up 100% Costa Rican single-origin coffee (Café Britt is widely available), chocolate, and artisan crafts. The duty-free rum selection is excellent.</div>
+        <span class="tip-pill tip-food">🍫 Buy coffee and chocolate here — it's cheaper and better quality than tourist shops</span>
+      </div>
+      <div class="event">
+        <div class="event-time">11:00 PM</div>
+        <div class="event-name">Departure — Pura Vida</div>
+        <div class="event-desc">Safe travels. You'll be home with thousands of wildlife photos and a serious case of Costa Rica withdrawal.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end leg-all -->
+
+<!-- RESOURCES -->
+<div id="leg-bookings" style="display:none">
+  <div style="padding: 4px 0 16px;">
+    <div style="font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px;">Transportation</div>
+    <div class="resource-grid">
+      <div class="resource-card">
+        <div class="resource-cat">Shuttles — All Routes</div>
+        <div class="resource-name">Easy Ride Costa Rica</div>
+        <div class="resource-url" onclick="openLink('https://www.easyridecostarica.com')">easyridecostarica.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Shuttles + Airport</div>
+        <div class="resource-name">SJO Shuttle</div>
+        <div class="resource-url" onclick="openLink('https://sjoshuttle.com')">sjoshuttle.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Arenal Area Private</div>
+        <div class="resource-name">Volcano Travel CR</div>
+        <div class="resource-url" onclick="openLink('https://volcanotravelcostarica.com')">volcanotravelcostarica.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Monteverde Routes</div>
+        <div class="resource-name">Monteverde Travel</div>
+        <div class="resource-url" onclick="openLink('https://monteverdetravel.com/transportation/shuttle/')">monteverdetravel.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Manuel Antonio</div>
+        <div class="resource-name">Super Shuttle CR</div>
+        <div class="resource-url" onclick="openLink('https://www.supershuttlecr.com/manuel-antonio-shuttle/')">supershuttlecr.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Taxi-Boat-Taxi</div>
+        <div class="resource-name">Monteverdetours.com</div>
+        <div class="resource-url" onclick="openLink('https://monteverdetours.com/shuttle-transportation.html')">monteverdetours.com</div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+    <div style="font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px;">Wildlife Tours — Arenal</div>
+    <div class="resource-grid">
+      <div class="resource-card">
+        <div class="resource-cat">Sloth Tours #1 Rated</div>
+        <div class="resource-name">Bogarin Trail</div>
+        <div class="resource-url" onclick="openLink('https://bogarintrail.com')">bogarintrail.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Sloth + Night Tours</div>
+        <div class="resource-name">Sloths Territory</div>
+        <div class="resource-url" onclick="openLink('https://slothsterritory.com')">slothsterritory.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Night Walk La Fortuna</div>
+        <div class="resource-name">Night Tour La Fortuna</div>
+        <div class="resource-url" onclick="openLink('https://nighttourlafortuna.com')">nighttourlafortuna.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Caño Negro Boat Safari</div>
+        <div class="resource-name">via Arenal.net Tours</div>
+        <div class="resource-url" onclick="openLink('https://www.arenal.net/tours')">arenal.net/tours</div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+    <div style="font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px;">Wildlife Tours — Monteverde</div>
+    <div class="resource-grid">
+      <div class="resource-card">
+        <div class="resource-cat">Birding Guide #1</div>
+        <div class="resource-name">Esteban Mendez</div>
+        <div class="resource-url" onclick="openLink('https://www.monteverdebirdingtours.com')">monteverdebirdingtours.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Night Walk + Birding</div>
+        <div class="resource-name">Refugio Monteverde</div>
+        <div class="resource-url" onclick="openLink('https://refugiomonteverdecr.com')">refugiomonteverdecr.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Hanging Bridges</div>
+        <div class="resource-name">Selvatura Park</div>
+        <div class="resource-url" onclick="openLink('https://selvatura.com')">selvatura.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Guided Tours + Transport</div>
+        <div class="resource-name">Monteverde Travel</div>
+        <div class="resource-url" onclick="openLink('https://monteverdetravel.com')">monteverdetravel.com</div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+    <div style="font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px;">Wildlife Tours — Manuel Antonio</div>
+    <div class="resource-grid">
+      <div class="resource-card">
+        <div class="resource-cat">Mangrove Boat Tour</div>
+        <div class="resource-name">Damas Mangrove Tours</div>
+        <div class="resource-url" onclick="openLink('https://manuelantoniopark.net/tour/damas-mangrove-boat-tours/')">manuelantoniopark.net</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Mangrove Kayak Option</div>
+        <div class="resource-name">Mangrove Tours MA</div>
+        <div class="resource-url" onclick="openLink('https://www.mangrovetoursmanuelantonio.com')">mangrovetoursmanuelantonio.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Night Tours + Park</div>
+        <div class="resource-name">Costa Rica Jade Tours</div>
+        <div class="resource-url" onclick="openLink('https://www.junglenighttoursmanuelantonio.com')">junglenighttoursmanuelantonio.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Park Entry Tickets</div>
+        <div class="resource-name">SINAC Official</div>
+        <div class="resource-url" onclick="openLink('https://sinac.go.cr')">sinac.go.cr</div>
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+    <div style="font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px;">Booking Platforms</div>
+    <div class="resource-grid">
+      <div class="resource-card">
+        <div class="resource-cat">Aggregator</div>
+        <div class="resource-name">Viator</div>
+        <div class="resource-url" onclick="openLink('https://www.viator.com/Costa-Rica/d88-ttd')">viator.com</div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-cat">Aggregator</div>
+        <div class="resource-name">GetYourGuide</div>
+        <div class="resource-url" onclick="openLink('https://www.getyourguide.com/costa-rica-l196/')">getyourguide.com</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.chevron');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chevron.classList.toggle('open', !isOpen);
+}
+
+function showLeg(leg) {
+  document.querySelectorAll('.leg-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+
+  const allDiv = document.getElementById('leg-all');
+  const bookingsDiv = document.getElementById('leg-bookings');
+
+  if (leg === 'bookings') {
+    allDiv.style.display = 'none';
+    bookingsDiv.style.display = 'block';
+    return;
+  }
+
+  allDiv.style.display = 'block';
+  bookingsDiv.style.display = 'none';
+
+  const cards = document.querySelectorAll('.day-card');
+  if (leg === 'all') {
+    cards.forEach(c => c.style.display = 'block');
+  } else {
+    cards.forEach(c => {
+      const cardLeg = c.getAttribute('data-leg');
+      c.style.display = (cardLeg === leg || cardLeg === 'transit' || cardLeg === 'sjo') ? 'block' : 'none';
+    });
+  }
+}
+
+function openLink(url) {
+  window.open(url, '_blank');
+}
+
+// Open Day 1 by default
+document.querySelector('.day-header').click();
+</script>
